@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MeshLink — No Internet. No Server. No Limits.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;700;800&display=swap"
+    rel="stylesheet">
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #050c0a;
+      --bg2: #0a1510;
+      --bg3: #0f1f18;
+      --green: #00e87a;
+      --green2: #00b85f;
+      --green-dim: rgba(0, 232, 122, 0.08);
+      --green-dim2: rgba(0, 232, 122, 0.15);
+      --text: #e8f5ee;
+      --muted: #5a7a68;
+      --border: rgba(0, 232, 122, 0.12);
+      --border2: rgba(0, 232, 122, 0.25);
+      --mono: 'Space Mono', monospace;
+      --display: 'Syne', sans-serif;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 15px;
+      line-height: 1.75;
+      overflow-x: hidden;
+    }
+
+    /* noise overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.4;
+    }
+
+    /* nav */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 5%;
+      height: 64px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(5, 12, 10, 0.85);
+      backdrop-filter: blur(12px);
+    }
+
+    .logo {
+      font-family: var(--display);
+      font-weight: 800;
+      font-size: 20px;
+      color: var(--green);
+      letter-spacing: -0.5px;
+      text-decoration: none;
+    }
+
+    .logo span {
+      color: var(--text);
+    }
+
+    nav ul {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+
+    nav ul a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 13px;
+      transition: color 0.2s;
+    }
+
+    nav ul a:hover {
+      color: var(--green);
+    }
+
+    .nav-cta {
+      background: var(--green);
+      color: #050c0a !important;
+      padding: 8px 10 px;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 13px;
+      text-decoration: none;
+      transition: opacity 0.2s;
+    }
+
+    .nav-cta:hover {
+      opacity: 0.85;
+    }
+
+    /* hero */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 120px 5% 80px;
+      overflow: hidden;
+    }
+
+    .hero-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0, 232, 122, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 232, 122, 0.04) 1px, transparent 1px);
+      background-size: 60px 60px;
+      mask-image: radial-gradient(ellipse 80% 60% at 50% 40%, black 0%, transparent 100%);
+    }
+
+    .hero-glow {
+      position: absolute;
+      top: 30%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 600px;
+      height: 300px;
+      background: radial-gradient(ellipse, rgba(0, 232, 122, 0.06) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--green-dim);
+      border: 1px solid var(--border2);
+      border-radius: 100px;
+      padding: 6px 16px;
+      font-size: 12px;
+      color: var(--green);
+      margin-bottom: 2rem;
+      letter-spacing: 0.05em;
+    }
+
+    .badge::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.3;
+      }
+    }
+
+    h1 {
+      font-family: var(--display);
+      font-weight: 800;
+      font-size: clamp(3rem, 8vw, 6.5rem);
+      line-height: 1.15;
+      letter-spacing: -2px;
+      color: var(--text);
+      margin-bottom: 0.5rem;
+      position: relative;
+    }
+
+    h1 .accent {
+      color: var(--green);
+      display: block;
+    }
+
+    .hero-sub {
+      font-size: clamp(15px, 2vw, 18px);
+      color: var(--muted);
+      max-width: 540px;
+      margin: 1.5rem auto 3rem;
+      line-height: 1.8;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .btn-primary {
+      background: var(--green);
+      color: #050c0a;
+      padding: 14px 32px;
+      border-radius: 4px;
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 14px;
+      text-decoration: none;
+      transition: opacity 0.2s, transform 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.85;
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      border: 1px solid var(--border2);
+      color: var(--text);
+      padding: 14px 32px;
+      border-radius: 4px;
+      font-family: var(--mono);
+      font-size: 14px;
+      text-decoration: none;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--green);
+      background: var(--green-dim);
+    }
+
+    /* terminal mockup */
+    .terminal-wrap {
+      position: relative;
+      margin: 5rem auto 0;
+      max-width: 720px;
+      width: 100%;
+    }
+
+    .terminal {
+      background: #0a1510;
+      border: 1px solid var(--border2);
+      border-radius: 10px;
+      overflow: hidden;
+      font-size: 13px;
+      text-align: left;
+      box-shadow: 0 0 80px rgba(0, 232, 122, 0.06);
+    }
+
+    .terminal-bar {
+      background: #0f1f18;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .dot-r {
+      background: #ff5f57;
+    }
+
+    .dot-y {
+      background: #ffbd2e;
+    }
+
+    .dot-g {
+      background: #27c93f;
+    }
+
+    .terminal-title {
+      flex: 1;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .terminal-body {
+      padding: 20px 24px;
+      line-height: 2;
+    }
+
+    .t-cmd {
+      color: var(--green);
+    }
+
+    .t-dim {
+      color: var(--muted);
+    }
+
+    .t-node {
+      color: #64d8a0;
+    }
+
+    .t-sos {
+      color: #ff6b6b;
+      font-weight: 700;
+    }
+
+    .t-info {
+      color: #64b5f6;
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 8px;
+      height: 14px;
+      background: var(--green);
+      animation: blink 1s step-end infinite;
+      vertical-align: text-bottom;
+    }
+
+    @keyframes blink {
+      50% {
+        opacity: 0;
+      }
+    }
+
+    /* section base */
+    section {
+      position: relative;
+      padding: 120px 5%;
+      z-index: 1;
+    }
+
+    .section-label {
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      color: var(--green);
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+
+    .section-title {
+      font-family: var(--display);
+      font-weight: 800;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      line-height: 1.2;
+      letter-spacing: -1px;
+      margin-bottom: 1.5rem;
+    }
+
+    .section-desc {
+      color: var(--muted);
+      max-width: 500px;
+      line-height: 1.8;
+    }
+
+    /* how it works */
+    .how {
+      background: var(--bg2);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .how-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .step {
+      display: flex;
+      gap: 20px;
+      padding: 32px 0;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .step:last-child {
+      border-bottom: none;
+    }
+
+    .step-num {
+      font-family: var(--display);
+      font-weight: 800;
+      font-size: 11px;
+      color: var(--green);
+      letter-spacing: 0.1em;
+      min-width: 28px;
+      padding-top: 2px;
+    }
+
+    .step-content h3 {
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: 16px;
+      margin-bottom: 10px;
+      color: var(--text);
+    }
+
+    .step-content p {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    /* mesh viz */
+    .mesh-viz {
+      position: relative;
+      height: 340px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mesh-viz svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* features grid */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      max-width: 1100px;
+      margin: 4rem auto 0;
+    }
+
+    .feature-card {
+      background: var(--bg);
+      padding: 44px 32px;
+      transition: background 0.3s;
+    }
+
+    .feature-card:hover {
+      background: var(--bg3);
+    }
+
+    .feature-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      background: var(--green-dim);
+      border: 1px solid var(--border2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+      font-size: 18px;
+    }
+
+    .feature-card h3 {
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: 17px;
+      margin-bottom: 10px;
+    }
+
+    .feature-card p {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    /* stats */
+    .stats {
+      text-align: center;
+      background: var(--bg2);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .stats-grid {
+      max-width: 900px;
+      margin: 3rem auto 0;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .stat-box {
+      background: var(--bg2);
+      padding: 48px 20px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-family: var(--display);
+      font-weight: 800;
+      font-size: 42px;
+      color: var(--green);
+      letter-spacing: -2px;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+    }
+
+    /* cta section */
+    .cta-section {
+      text-align: center;
+      padding: 120px 5%;
+    }
+
+    .cta-box {
+      max-width: 700px;
+      margin: 0 auto;
+      border: 1px solid var(--border2);
+      border-radius: 12px;
+      padding: 72px 40px;
+      background: var(--bg3);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cta-box::before {
+      content: '';
+      position: absolute;
+      top: -60px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, rgba(0, 232, 122, 0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .cta-box h2 {
+      font-family: var(--display);
+      font-weight: 800;
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      letter-spacing: -1px;
+      margin-bottom: 1rem;
+    }
+
+    .cta-box p {
+      color: var(--muted);
+      margin-bottom: 2rem;
+      font-size: 14px;
+    }
+
+    .install-box {
+      background: var(--bg);
+      border: 1px solid var(--border2);
+      border-radius: 6px;
+      padding: 16px 20px;
+      font-family: var(--mono);
+      font-size: 14px;
+      color: var(--green);
+      margin: 2rem 0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      position: relative;
+      transition: border-color 0.2s;
+    }
+
+    .install-box:hover {
+      border-color: var(--green);
+    }
+
+    .install-box .dollar {
+      color: var(--muted);
+    }
+
+    .copy-hint {
+      margin-left: auto;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+    }
+
+    /* footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 40px 5%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* responsive */
+    @media (max-width: 768px) {
+      .how-inner {
+        grid-template-columns: 1fr;
+        gap: 40px;
+      }
+
+      .features-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      nav ul {
+        display: none;
+      }
+
+      .mesh-viz {
+        display: none;
+      }
+    }
+
+    /* animations */
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(24px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .hero>* {
+      animation: fadeUp 0.6s ease both;
+    }
+
+    .hero>*:nth-child(1) {
+      animation-delay: 0.1s;
+    }
+
+    .hero>*:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+
+    .hero>*:nth-child(3) {
+      animation-delay: 0.3s;
+    }
+
+    .hero>*:nth-child(4) {
+      animation-delay: 0.4s;
+    }
+
+    .hero>*:nth-child(5) {
+      animation-delay: 0.5s;
+    }
+
+    .hero>*:nth-child(6) {
+      animation-delay: 0.6s;
+    }
+
+    /* node animation */
+    .mesh-node {
+      animation: nodeFloat 3s ease-in-out infinite;
+    }
+
+    .mesh-node:nth-child(2) {
+      animation-delay: 0.5s;
+    }
+
+    .mesh-node:nth-child(3) {
+      animation-delay: 1s;
+    }
+
+    .mesh-node:nth-child(4) {
+      animation-delay: 1.5s;
+    }
+
+    .mesh-node:nth-child(5) {
+      animation-delay: 2s;
+    }
+
+    @keyframes nodeFloat {
+
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-4px);
+      }
+    }
+
+    .mesh-line {
+      stroke-dasharray: 4 4;
+      animation: dash 8s linear infinite;
+    }
+
+    .mesh-line-active {
+      animation: dash 2s linear infinite;
+    }
+
+    @keyframes dash {
+      to {
+        stroke-dashoffset: -100;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <nav>
+    <a href="#" class="logo">Mesh<span>Link</span></a>
+    <ul>
+      <li><a href="#how">How it works</a></li>
+      <li><a href="#features">Features</a></li>
+      <li><a href="#download">Download</a></li>
+    </ul>
+    <a href="#download" class="nav-cta">Get Binary ↓</a>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-grid"></div>
+    <div class="hero-glow"></div>
+
+    <div class="badge">Internet-free emergency mesh network</div>
+
+    <h1>
+      No Internet.<br>
+      <span class="accent">No Server.<br>No Limits.</span>
+    </h1>
+
+    <p class="hero-sub">
+      MeshLink turns any group of laptops into a self-healing communication network.
+      One command. Zero configuration. Works when everything else fails.
+    </p>
+
+    <div class="hero-actions">
+      <a href="#download" class="btn-primary">↓ Download Binary</a>
+      <a href="#how" class="btn-secondary">See how it works →</a>
+    </div>
+
+    <div class="terminal-wrap">
+      <div class="terminal">
+        <div class="terminal-bar">
+          <span class="dot dot-r"></span>
+          <span class="dot dot-y"></span>
+          <span class="dot dot-g"></span>
+          <span class="terminal-title">node-a3f9b2 — meshlink</span>
+        </div>
+        <div class="terminal-body">
+          <div><span class="t-dim">$</span> <span class="t-cmd">./meshlink-linux</span></div>
+          <div class="t-node">▸ MeshLink node-a3f9b2 online at 192.168.1.5:3847</div>
+          <div class="t-info">◈ Broadcasting on LAN... discovered 3 peers</div>
+          <div class="t-node">◉ node-b1x2y3 joined — latency 8ms</div>
+          <div class="t-node">◉ node-c9z2w1 joined via relay — latency 24ms</div>
+          <div class="t-dim">────────────────────────────────────────</div>
+          <div><span class="t-dim">[12:34:01]</span> <span class="t-node">[node-b1x]</span> everyone connected?</div>
+          <div><span class="t-dim">[12:34:03]</span> <span class="t-node">[node-c9z]</span> yes, 3 hops visible</div>
+          <div class="t-sos">🚨 SOS [node-b1x]: need medical help — building 3</div>
+          <div class="t-dim">◈ node-b1x2y3 left — network healed, 2 peers remaining</div>
+          <div><span class="t-dim">$</span> <span class="cursor"></span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="how" id="how">
+    <div class="how-inner">
+      <div>
+        <p class="section-label">// Architecture</p>
+        <h2 class="section-title">Mesh without<br>the mess.</h2>
+        <p class="section-desc">Every device that runs MeshLink becomes a node — simultaneously a server and a client.
+          No hierarchy. No master. No single point of failure.</p>
+
+        <div class="steps" style="margin-top: 2.5rem;">
+          <div class="step">
+            <span class="step-num">01</span>
+            <div class="step-content">
+              <h3>UDP Auto-Discovery</h3>
+              <p>On boot, your node shouts on the LAN. Every other node hears it, connects immediately. Zero config.</p>
+            </div>
+          </div>
+          <div class="step">
+            <span class="step-num">02</span>
+            <div class="step-content">
+              <h3>Gossip Flooding</h3>
+              <p>Messages flood through all connected nodes simultaneously. No routing tables. No central broker. Just
+                signal.</p>
+            </div>
+          </div>
+          <div class="step">
+            <span class="step-num">03</span>
+            <div class="step-content">
+              <h3>Subnet Bridging</h3>
+              <p>Devices with dual interfaces (hotspot + WiFi) relay discovery across subnets — extending range with
+                every hop.</p>
+            </div>
+          </div>
+          <div class="step">
+            <span class="step-num">04</span>
+            <div class="step-content">
+              <h3>Self-Healing</h3>
+              <p>Any node can leave at any time. The mesh detects it via heartbeat and reroutes automatically. No
+                intervention needed.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mesh-viz">
+        <svg viewBox="0 0 360 340" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- connection lines -->
+          <line x1="180" y1="80" x2="80" y2="180" stroke="#00e87a" stroke-width="1" stroke-opacity="0.3"
+            class="mesh-line" />
+          <line x1="180" y1="80" x2="280" y2="180" stroke="#00e87a" stroke-width="1" stroke-opacity="0.3"
+            class="mesh-line" />
+          <line x1="80" y1="180" x2="140" y2="280" stroke="#00e87a" stroke-width="1" stroke-opacity="0.3"
+            class="mesh-line" />
+          <line x1="280" y1="180" x2="220" y2="280" stroke="#00e87a" stroke-width="1" stroke-opacity="0.3"
+            class="mesh-line" />
+          <line x1="80" y1="180" x2="280" y2="180" stroke="#00e87a" stroke-width="1" stroke-opacity="0.15"
+            class="mesh-line" />
+          <line x1="140" y1="280" x2="220" y2="280" stroke="#00e87a" stroke-width="1" stroke-opacity="0.3"
+            class="mesh-line" />
+          <line x1="180" y1="80" x2="140" y2="280" stroke="#00e87a" stroke-width="0.5" stroke-opacity="0.1"
+            class="mesh-line-active" />
+          <!-- active message path -->
+          <line x1="180" y1="80" x2="80" y2="180" stroke="#00e87a" stroke-width="2" stroke-opacity="0.8"
+            class="mesh-line-active" stroke-dasharray="6 4" />
+          <line x1="80" y1="180" x2="140" y2="280" stroke="#00e87a" stroke-width="2" stroke-opacity="0.8"
+            class="mesh-line-active" stroke-dasharray="6 4" />
+
+          <!-- node A -->
+          <g class="mesh-node">
+            <circle cx="180" cy="80" r="28" fill="rgba(0,232,122,0.08)" stroke="#00e87a" stroke-width="1.5" />
+            <circle cx="180" cy="80" r="18" fill="rgba(0,232,122,0.15)" stroke="#00e87a" stroke-width="1" />
+            <circle cx="180" cy="80" r="4" fill="#00e87a" />
+            <text x="180" y="122" fill="#00e87a" font-size="10" font-family="Space Mono"
+              text-anchor="middle">node-a3f</text>
+            <text x="180" y="135" fill="#5a7a68" font-size="9" font-family="Space Mono"
+              text-anchor="middle">origin</text>
+          </g>
+
+          <!-- node B (left) -->
+          <g class="mesh-node">
+            <circle cx="80" cy="180" r="22" fill="rgba(0,232,122,0.08)" stroke="#00e87a" stroke-width="1.5" />
+            <circle cx="80" cy="180" r="13" fill="rgba(0,232,122,0.12)" stroke="#00e87a" stroke-width="1" />
+            <circle cx="80" cy="180" r="4" fill="#00e87a" />
+            <text x="80" y="214" fill="#64d8a0" font-size="10" font-family="Space Mono"
+              text-anchor="middle">node-b1x</text>
+            <text x="80" y="227" fill="#5a7a68" font-size="9" font-family="Space Mono" text-anchor="middle">8ms</text>
+          </g>
+
+          <!-- node C (right) dead/gray -->
+          <g class="mesh-node">
+            <circle cx="280" cy="180" r="22" fill="rgba(90,122,104,0.06)" stroke="#3a5a46" stroke-width="1"
+              stroke-dasharray="4 3" />
+            <circle cx="280" cy="180" r="4" fill="#3a5a46" />
+            <text x="280" y="214" fill="#3a5a46" font-size="10" font-family="Space Mono"
+              text-anchor="middle">node-c9z</text>
+            <text x="280" y="227" fill="#3a5a46" font-size="9" font-family="Space Mono"
+              text-anchor="middle">offline</text>
+          </g>
+
+          <!-- node D (bottom left) -->
+          <g class="mesh-node">
+            <circle cx="140" cy="280" r="22" fill="rgba(0,232,122,0.08)" stroke="#00e87a" stroke-width="1.5" />
+            <circle cx="140" cy="280" r="13" fill="rgba(0,232,122,0.12)" stroke="#00e87a" stroke-width="1" />
+            <circle cx="140" cy="280" r="4" fill="#00e87a" />
+            <text x="140" y="314" fill="#64d8a0" font-size="10" font-family="Space Mono"
+              text-anchor="middle">node-d4w</text>
+            <text x="140" y="327" fill="#5a7a68" font-size="9" font-family="Space Mono" text-anchor="middle">24ms</text>
+          </g>
+
+          <!-- node E (bottom right) -->
+          <g class="mesh-node">
+            <circle cx="220" cy="280" r="22" fill="rgba(0,232,122,0.08)" stroke="#00e87a" stroke-width="1.5" />
+            <circle cx="220" cy="280" r="13" fill="rgba(0,232,122,0.12)" stroke="#00e87a" stroke-width="1" />
+            <circle cx="220" cy="280" r="4" fill="#00e87a" />
+            <text x="220" y="314" fill="#64d8a0" font-size="10" font-family="Space Mono"
+              text-anchor="middle">node-e7k</text>
+            <text x="220" y="327" fill="#5a7a68" font-size="9" font-family="Space Mono" text-anchor="middle">31ms</text>
+          </g>
+
+          <!-- heal label -->
+          <rect x="240" y="160" width="90" height="22" rx="4" fill="rgba(255,59,48,0.1)" stroke="rgba(255,59,48,0.3)"
+            stroke-width="1" />
+          <text x="285" y="175" fill="#ff6b6b" font-size="9" font-family="Space Mono" text-anchor="middle">node offline
+            → healed</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section id="features" style="max-width: 1100px; margin: 0 auto; padding: 120px 5%;">
+    <p class="section-label">// Capabilities</p>
+    <h2 class="section-title">Built for when it<br>matters most.</h2>
+
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">⬡</div>
+        <h3>True Mesh Topology</h3>
+        <p>Every node is a server and client simultaneously. No center. Kill any node — the rest keep talking.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">⚡</div>
+        <h3>Zero Config Discovery</h3>
+        <p>UDP broadcast finds every device on the LAN automatically. Boot and you're in the network within seconds.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔴</div>
+        <h3>SOS Broadcast</h3>
+        <p>One keystroke sends a priority alert to every node in the mesh simultaneously. TTL 20 — maximum reach.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">⛓</div>
+        <h3>Subnet Bridging</h3>
+        <p>Dual-interface devices relay discovery across hotspot chains, extending physical range with every bridge
+          node.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">↺</div>
+        <h3>Message Reconciliation</h3>
+        <p>Disconnected nodes sync missed messages automatically on reconnect. Nothing is lost during temporary outages.
+        </p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📦</div>
+        <h3>Two-Line Deploy</h3>
+        <p>One curl command installs and starts your node. Offline? Serve over LAN — no internet needed after first setup.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <section class="stats">
+    <p class="section-label">// By the numbers</p>
+    <h2 class="section-title">Tested under pressure.</h2>
+
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-num">0</div>
+        <div class="stat-label">servers required</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">&lt;1s</div>
+        <div class="stat-label">peer discovery time</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">∞</div>
+        <div class="stat-label">network extensibility</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">1</div>
+        <div class="stat-label">command to deploy</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA / DOWNLOAD -->
+  <section class="cta-section" id="download">
+    <div class="cta-box">
+      <p class="section-label">// Deploy now</p>
+      <h2>Start your mesh<br>in 10 seconds.</h2>
+      <p>Requires Node.js 18+. Two ways to get running — pick what fits your situation.</p>
+
+      <!-- Method 1 -->
+      <div style="margin: 2rem 0 1rem; text-align: left;">
+        <p style="font-size: 11px; letter-spacing: 0.12em; color: var(--green); margin-bottom: 12px;">// METHOD 1 — INTERNET INSTALL</p>
+        <div class="install-box" onclick="navigator.clipboard.writeText('curl -s https://raw.githubusercontent.com/mohdomi/mesh-link/main/install.sh | bash'); this.querySelector('.copy-hint').textContent = 'copied!'">
+          <span class="dollar">$</span>
+          <span style="word-break: break-all;">curl -s https://raw.githubusercontent.com/mohdomi/mesh-link/main/install.sh | bash</span>
+          <span class="copy-hint" style="white-space: nowrap;">click to copy</span>
+        </div>
+        <p style="font-size: 12px; color: var(--muted); margin-top: 8px;">Clones the repo, installs dependencies, and starts your node automatically.</p>
+      </div>
+
+      <!-- Method 2 -->
+      <div style="margin: 2rem 0 1rem; text-align: left;">
+        <p style="font-size: 11px; letter-spacing: 0.12em; color: var(--green); margin-bottom: 12px;">// METHOD 2 — LAN DISTRIBUTION (NO INTERNET)</p>
+        <p style="font-size: 12px; color: var(--muted); margin-bottom: 10px;">One device in the network runs this to serve the files locally:</p>
+        <div class="install-box" onclick="navigator.clipboard.writeText('npx serve . -p 9090'); this.querySelector('.copy-hint').textContent = 'copied!'">
+          <span class="dollar">$</span>
+          <span>npx serve . -p 9090</span>
+          <span class="copy-hint">click to copy</span>
+        </div>
+        <p style="font-size: 12px; color: var(--muted); margin-top: 8px;">Everyone on the same network opens <span style="color: var(--green);">192.168.x.x:9090</span> in their browser, downloads the project, then runs:</p>
+        <div class="install-box" style="margin-top: 10px;" onclick="navigator.clipboard.writeText('npm install && node index.js'); this.querySelector('.copy-hint').textContent = 'copied!'">
+          <span class="dollar">$</span>
+          <span>npm install && node index.js</span>
+          <span class="copy-hint">click to copy</span>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 2rem;">
+        <a href="https://github.com/mohdomi/mesh-link" target="_blank" class="btn-primary">View on GitHub ↗</a>
+        <a href="https://github.com/mohdomi/mesh-link/archive/refs/heads/main.zip" class="btn-secondary">↓ Download ZIP</a>
+      </div>
+
+      <p style="margin-top: 1.5rem; font-size: 12px; color: var(--muted);">
+        Built with Node.js · WebSocket · UDP · Open architecture
+      </p>
+    </div>
+  </section>
+
+  <footer>
+    <span class="logo" style="font-size: 16px;">Mesh<span style="color: var(--text);">Link</span></span>
+    <span>Built at Hack Arya Verse 2.0 · 2026</span>
+    <span style="color: var(--green);">No internet was harmed.</span>
+  </footer>
+
+</body>
+
+</html>
